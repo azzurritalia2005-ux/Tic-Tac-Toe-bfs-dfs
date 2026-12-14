@@ -1,140 +1,116 @@
-// let board = [
-//   ["x", "x", null],
-//   [null, "o", "o"],
-//   [null, null, null],
-// ];
 
-let board = ["x", "x", null, null, "o", "o", null, null, null];
+/*
+BFS and DFS visit the same number of unique reachable Tic-Tac-Toe
+board states, but they visit them in a different order.
 
-// function is going to take two perameters
-// Board , ( Player X or O)
-function getNextState(board, player) {
-  let state = [];
+BFS visits states level by level. DFS follows one path as far as
+possible before going back and checking another path.
 
-  // loop
+The visited Set prevents the search from processing the same board
+more than once. It stores a JSON string representation of each board
+that has already been visited.
+*/
 
-  for (let i = 0; i < 9; i++) {
-    if (board[i] === null) {
-      const next = [...board];
-      // adding that value of player to an area
-      // that is null
-      next[i] = player;
+export function toSearchBoard(board2D) {
+    return board2D.flat().map(cell => {
+        if (cell === "") {
+            return null;
+        }
 
-      state.push(next);
+        return cell.toLowerCase();
+    });
+}
+
+export function getNextState(board, player) {
+    const states = [];
+
+    for (let i = 0; i < 9; i++) {
+        if (board[i] === null) {
+            const next = [...board];
+            next[i] = player;
+            states.push(next);
+        }
     }
-  }
 
-  // return something
-
-  return state;
+    return states;
 }
 
-function bfs(startboard) {
-  // Uses a Queue
-  let queue = [startboard];
-  let visited = new Set();
-  let head = 0;
+export function getNextPlayer(board) {
+    const xCount = board.filter(cell => cell === "x").length;
+    const oCount = board.filter(cell => cell === "o").length;
 
-  while (head < queue.length) {
-    // 0 + 1
-    // head+=1, ++head, head++
-    const board = queue[head++];
-
-    const key = JSON.stringify(board);
-
-    if (visited.has(key)) continue;
-
-    visited.add(key);
-    console.log("bfs");
-    printBoard(board);
-
-    // comeback here
-    if (isGameOver(board)) continue;
-
-    // player
-    const player = getNextPlayer(board);
-
-    // queue
-
-    queue.push(...getNextState(board, player));
-  }
+    return xCount === oCount ? "x" : "o";
 }
 
-function dfs(startboard) {
-  // uses a Stack
-  let stack = [startboard];
-  let visited = new Set();
+export function isGameOver(board) {
+    const wins = [
+        [0, 1, 2],
+        [3, 4, 5],
+        [6, 7, 8],
+        [0, 3, 6],
+        [1, 4, 7],
+        [2, 5, 8],
+        [0, 4, 8],
+        [2, 4, 6]
+    ];
 
-  while (stack.length > 0) {
-    const board = stack.pop();
-
-    const key = JSON.stringify(board);
-
-    if (visited.has(key)) continue;
-
-    visited.add(key);
-    console.log("DFS");
-    printBoard(board);
-
-    if (isGameOver(board)) continue;
-
-    // player
-    const player = getNextPlayer(board);
-
-    // stack
-
-    stack.push(...getNextState(board, player));
-  }
-}
-
-// x or O goes next.
-function getNextPlayer(board) {
-  const x = board.filter((c) => c === "x").length;
-
-  const o = board.filter((c) => c === "o").length;
-
-  return x === o ? "x" : "o";
-}
-
-function isGameOver(board) {
-  // Horizontal , Vertical , Dia
-  const wins = [
-    [0, 1, 2],
-    [3, 4, 5],
-    [6, 7, 8],
-    [0, 3, 6],
-    [1, 4, 7],
-    [2, 5, 8],
-    [0, 4, 8],
-    [2, 4, 6],
-  ];
-
-  const winner = wins.some(
-    ([a, b, c]) =>
-      board[a] != null && board[a] === board[b] && board[b] === board[c],
-  );
-
-  return winner || board.every((c) => c !== null);
-}
-
-function printBoard(board) {
-  for (let i = 0; i < 9; i += 3) {
-    console.log(
-      board
-        .slice(i, i + 3)
-        .map((c) => c ?? "-")
-        .join(" | "),
+    const winner = wins.some(([a, b, c]) =>
+        board[a] !== null &&
+        board[a] === board[b] &&
+        board[b] === board[c]
     );
-  }
-  console.log("---------");
+
+    return winner || board.every(cell => cell !== null);
 }
 
-// running code
-// console.log("==== BFS ====");
-// bfs(board);
+export function bfs(startboard) {
+    const queue = [[...startboard]];
+    const visited = new Set();
+    let head = 0;
 
-// BFS
+    while (head < queue.length) {
+        const board = queue[head++];
+        const key = JSON.stringify(board);
 
-console.log("==== DFS ====");
-// DFS
-dfs(board);
+        if (visited.has(key)) {
+            continue;
+        }
+
+        visited.add(key);
+
+        if (isGameOver(board)) {
+            continue;
+        }
+
+        const player = getNextPlayer(board);
+        queue.push(...getNextState(board, player));
+    }
+
+    return visited.size;
+}
+
+export function dfs(startboard) {
+    const stack = [[...startboard]];
+    const visited = new Set();
+
+    while (stack.length > 0) {
+        const board = stack.pop();
+        const key = JSON.stringify(board);
+
+        if (visited.has(key)) {
+            continue;
+        }
+
+        visited.add(key);
+
+        if (isGameOver(board)) {
+            continue;
+        }
+
+        const player = getNextPlayer(board);
+        stack.push(...getNextState(board, player));
+    }
+
+    return visited.size;
+}
+
