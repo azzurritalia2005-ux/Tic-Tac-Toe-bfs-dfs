@@ -1,31 +1,69 @@
+
 <!doctype html>
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>Tic-Tac-Toe: BFS and DFS</title>
     <link rel="stylesheet" href="style.css" />
-    <title>Document</title>
   </head>
   <body>
-    <table class="board">
-      <tr>
-        <td class="00"></td>
-        <td class="01"></td>
-        <td class="02"></td>
-      </tr>
-      <tr>
-        <td class="10"></td>
-        <td class="11"></td>
-        <td class="12"></td>
-      </tr>
-      <tr>
-        <td class="20"></td>
-        <td class="21"></td>
-        <td class="22"></td>
-      </tr>
-    </table>
-    <button class="strbtn">start</button>
-    <button>Restart</button>
+    <main class="page">
+      <h1>Tic-Tac-Toe</h1>
+      <p class="subtitle">Play a game and compare BFS and DFS searches.</p>
+
+      <p id="status" class="status" aria-live="polite">
+        Press Start to begin.
+      </p>
+
+      <table class="board" aria-label="Tic-Tac-Toe board">
+        <tbody>
+          <tr>
+            <td data-row="0" data-col="0"></td>
+            <td data-row="0" data-col="1"></td>
+            <td data-row="0" data-col="2"></td>
+          </tr>
+          <tr>
+            <td data-row="1" data-col="0"></td>
+            <td data-row="1" data-col="1"></td>
+            <td data-row="1" data-col="2"></td>
+          </tr>
+          <tr>
+            <td data-row="2" data-col="0"></td>
+            <td data-row="2" data-col="1"></td>
+            <td data-row="2" data-col="2"></td>
+          </tr>
+        </tbody>
+      </table>
+
+      <section class="controls">
+        <button id="start-button" type="button">Start</button>
+        <button id="restart-button" type="button">Restart</button>
+        <button id="undo-button" type="button">Undo</button>
+      </section>
+
+      <section class="panel">
+        <h2>Scoreboard</h2>
+        <p>X wins: <span id="x-score">0</span></p>
+        <p>O wins: <span id="o-score">0</span></p>
+        <p>Draws: <span id="draw-score">0</span></p>
+      </section>
+
+      <section class="panel">
+        <h2>Search the Current Board</h2>
+        <div class="controls">
+          <button id="bfs-button" type="button">Run BFS</button>
+          <button id="dfs-button" type="button">Run DFS</button>
+        </div>
+        <p id="bfs-result" aria-live="polite">
+          BFS visited states: not run yet.
+        </p>
+        <p id="dfs-result" aria-live="polite">
+          DFS visited states: not run yet.
+        </p>
+      </section>
+    </main>
+
     <script type="module" src="index.js"></script>
   </body>
 </html>
